@@ -40,6 +40,39 @@ class Board:
         self.grid[end[0]][end[1]] = self.grid[start[0]][start[1]]
         self.grid[start[0]][start[1]] = None
         return captured
+
+    def _find_king(self, color):
+        for r in range(ROWS):
+            for k in range(ROWS):
+                if self.grid[r][k] != None and self.grid[r][k].name == "king" and self.grid[r][k].colour == color:
+                    return (r,k)
+
+    def _is_attacked(self, r, k, color):
+        for i in range(ROWS):
+            for j in range(ROWS):
+                if self.grid[i][j] != None and self.grid[i][j].colour == color and (r,k) in self.moves_from(i, j):
+                    return True
+        return False
+
+    def in_check(self, color):
+        king = self._find_king(color)
+        enemy = WHITE if color == BLACK else BLACK
+        return self._is_attacked(king[0], king[1], enemy)
+
+    def legal_moves_from(self, r, k):
+        if self.grid[r][k] == None:
+            return []
+        color = self.grid[r][k].colour
+        legal_moves = []
+        for move in self.moves_from(r,k):
+            last_piece = self.move((r,k), move)
+            if self.in_check(color) == False:
+                legal_moves.append(move)
+            self.grid[r][k] = self.grid[move[0]][move[1]]
+            self.grid[move[0]][move[1]] = last_piece
+        return legal_moves
+
+    
         
 
             

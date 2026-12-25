@@ -39,7 +39,7 @@ def main():
                     allowed = []
                 elif piece != None and piece.colour == turn:
                     selected = square
-                    allowed = board.moves_from(square[0], square[1])
+                    allowed = board.legal_moves_from(square[0], square[1])
                 else:
                     selected = None
                     allowed = []
