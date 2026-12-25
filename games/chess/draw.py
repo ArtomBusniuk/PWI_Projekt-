@@ -49,6 +49,53 @@ def square_from_pixel(pos):
         return (w,k)
     return None
 
+def make_dot():
+    square = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+    pygame.draw.circle(square ,(80, 80, 80, 110), (SQUARE_SIZE//2, SQUARE_SIZE//2), SQUARE_SIZE//6, 0)
+    return square
+
+def make_ring():
+    square = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+    pygame.draw.circle(square, (80, 80, 80, 110), (SQUARE_SIZE//2, SQUARE_SIZE//2), SQUARE_SIZE//2, 6)
+    return square
+
+def make_highlight(colour):
+    square = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE), pygame.SRCALPHA)
+    square.fill(colour)
+    return square
+
+def draw_allowed(screen, board, allowed, dot, ring):
+    for point in allowed:
+        y = MARGIN + point[0]*SQUARE_SIZE
+        x = MARGIN + point[1]*SQUARE_SIZE
+        if board.piece_at(point[0], point[1]) != None:
+            screen.blit(ring, (x,y))
+        else:
+            screen.blit(dot, (x,y))
+
+def draw_selected(screen, selected, square):
+    if selected == None:
+        return
+    y = MARGIN + selected[0]*SQUARE_SIZE
+    x = MARGIN + selected[1]*SQUARE_SIZE
+    screen.blit(square, (x,y))
+
+def draw_last_move(screen, last_move, highlight):
+    if last_move == None:
+        return
+    start = last_move[0]
+    end = last_move[1]
+    y1 = MARGIN + start[0]*SQUARE_SIZE
+    y2 = MARGIN + end[0]*SQUARE_SIZE
+    x1 = MARGIN + start[1]*SQUARE_SIZE
+    x2 = MARGIN + end[1]*SQUARE_SIZE
+    screen.blit(highlight, (x1,y1))
+    screen.blit(highlight, (x2,y2))
+
+
+
+
+
 
 
 

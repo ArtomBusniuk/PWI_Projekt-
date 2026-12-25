@@ -2,6 +2,7 @@ from pathlib import Path
 
 WHITE = "white"
 BLACK = "black"
+HIGHLIGHT = (255, 255, 51, 128)
 ROWS = 8
 SQUARE_SIZE = 80
 MARGIN = 20
