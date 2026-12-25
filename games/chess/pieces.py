@@ -37,36 +37,43 @@ class Piece:
 
 class Rook(Piece):
     directions = [(0,1),(1,0),(-1,0),(0,-1)]
+    name = "rook"
+    symbol = "R"
 
     def possible_moves(self, board, r, k):
         return self._move_in_directions(board, r,k,self.directions)
 
 class Bishop(Piece):
     directions = [(-1,1), (-1,-1), (1,1), (1,-1)]
-
+    name = "bishop"
+    symbol = "B"
     def possible_moves(self, board, r, k):
         return self._move_in_directions(board, r, k, self.directions)
 
 class Queen(Piece):
     directions = [(0,1),(1,0),(-1,0),(0,-1), (-1,1), (-1,-1), (1,1), (1,-1)]
-
+    name = "queen"
+    symbol = "Q"
     def possible_moves(self, board, r, k):
         return self._move_in_directions(board, r, k, self.directions)
 
 class Knight(Piece):
     directions = [(1,2), (2,1), (2,-1), (1,-2), (-1,-2), (-2,-1), (-2,1), (-1,2)]
-
+    name = "knight"
+    symbol = "N"
     def possible_moves(self, board, r, k):
         return self._move_once(board, r, k, self.directions)
 
 class King(Piece): 
     directions = [(1,0), (1,1), (0,1), (-1,1), (-1,0), (-1,-1), (0,-1), (1,-1)]
-
+    name = "king"
+    symbol = "K"
     def possible_moves(self, board, r, k):
         return self._move_once(board, r, k, self.directions)
 
 class Pawn(Piece):
-
+    name = "pawn"
+    symbol = "P"
     def possible_moves(self, board, r, k):
         possible = []
         if self.colour == WHITE:
