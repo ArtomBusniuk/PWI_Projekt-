@@ -6,6 +6,7 @@ class Board:
     PROMOTION = [Rook, Knight, Bishop, Queen]
     def __init__(self):
         self.grid = [[None for i in range(ROWS)] for i in range(ROWS)]
+        self.en_passant = None
 
     def setup(self):
         for k in range(ROWS):
@@ -44,6 +45,16 @@ class Board:
 
     def make_move(self, start, end):
         captured = self.move(start, end)
+        if self.grid[end[0]][end[1]].name == "pawn" and end == self.en_passant:
+            captured = self.grid[start[0]][end[1]]
+            self.grid[start[0]][end[1]] = None
+
+
+        if self.grid[end[0]][end[1]].name == "pawn" and abs(start[0] - end[0]) == 2:
+            self.en_passant = (((start[0] + end[0])//2), start[1])
+        else:
+            self.en_passant = None 
+
         if self.grid[end[0]][end[1]].name == "king" and abs(end[1]-start[1]) == 2:
             if end[1] == 2:
                 self.move((end[0], 0), (end[0], 3))
@@ -83,6 +94,8 @@ class Board:
             self.grid[move[0]][move[1]] = last_piece
         if self.grid[r][k].name == "king":
             legal_moves+= self._castling_moves(r,k)
+        if self.grid[r][k].name == "pawn":
+            legal_moves+= self._en_passant_moves(r,k)
         return legal_moves
     def has_legal_moves(self, color):
         for r in range(ROWS):
@@ -125,6 +138,19 @@ class Board:
             self._king_safe_at((r,k), (r,3))):
             moves.append((r,2))
         return moves
+
+    def _en_passant_moves(self, r, k):
+        move = []
+        if self.en_passant == None:
+            return move
+        direction = 1 if self.grid[r][k].colour == WHITE else -1
+        if abs(self.en_passant[1]-k) == 1 and self.en_passant[0] + direction == r:
+            captured = self.grid[r][self.en_passant[1]]
+            self.grid[r][self.en_passant[1]] = None
+            if self._king_safe_at((r,k), self.en_passant):
+                move.append(self.en_passant)
+            self.grid[r][self.en_passant[1]] = captured
+        return move
     
         
 
