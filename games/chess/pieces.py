@@ -4,6 +4,7 @@ from games.chess.constants import BLACK, WHITE, ROWS
 class Piece:
     def __init__(self, colour):
         self.colour = colour
+        self.has_moved = False
 
     def on_board(self, r,k):
         return 0<=r<ROWS and 0<=k<ROWS

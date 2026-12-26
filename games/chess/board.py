@@ -42,6 +42,16 @@ class Board:
         self.grid[start[0]][start[1]] = None
         return captured
 
+    def make_move(self, start, end):
+        captured = self.move(start, end)
+        if self.grid[end[0]][end[1]].name == "king" and abs(end[1]-start[1]) == 2:
+            if end[1] == 2:
+                self.move((end[0], 0), (end[0], 3))
+            elif end[1] == 6:
+                self.move((end[0], 7),(end[0], 5))
+        self.grid[end[0]][end[1]].has_moved = True
+        return captured
+
     def _find_king(self, color):
         for r in range(ROWS):
             for k in range(ROWS):
@@ -71,6 +81,8 @@ class Board:
                 legal_moves.append(move)
             self.grid[r][k] = self.grid[move[0]][move[1]]
             self.grid[move[0]][move[1]] = last_piece
+        if self.grid[r][k].name == "king":
+            legal_moves+= self._castling_moves(r,k)
         return legal_moves
     def has_legal_moves(self, color):
         for r in range(ROWS):
@@ -88,6 +100,31 @@ class Board:
             return None
         color = self.grid[square[0]][square[1]].colour
         self.grid[square[0]][square[1]] = clas(color)
+
+    def _king_safe_at(self,start, end):
+        color = self.grid[start[0]][start[1]].colour
+        captured = self.move(start,end)
+        check = self.in_check(color)
+        self.grid[start[0]][start[1]] = self.grid[end[0]][end[1]]
+        self.grid[end[0]][end[1]] = captured
+        return not check
+
+    def _castling_moves(self, r, k):
+        moves = []
+        king = self.grid[r][k]
+        if king.has_moved or self.in_check(king.colour):
+            return moves
+        rook = self.grid[r][7]
+        if (rook != None and not rook.has_moved and rook.colour == king.colour and 
+            self.grid[r][5] == None and self.grid[r][6] == None and self._king_safe_at((r,k), (r, 6)) and 
+            self._king_safe_at((r,k), (r,5))):
+            moves.append((r,6))
+        rook = self.grid[r][0]
+        if (rook != None and not rook.has_moved and rook.colour == king.colour and 
+            self.grid[r][1] == None and self.grid[r][2] == None and self.grid[r][3] == None and self._king_safe_at((r,k), (r, 2)) and 
+            self._king_safe_at((r,k), (r,3))):
+            moves.append((r,2))
+        return moves
     
         
 

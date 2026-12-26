@@ -45,7 +45,7 @@ def main():
                             turn = WHITE if turn == BLACK else BLACK
 
                     elif selected != None and square in allowed:
-                        board.move(selected, square)
+                        board.make_move(selected, square)
                         if board.is_promotion(square):
                             promotion = square
                         else:
