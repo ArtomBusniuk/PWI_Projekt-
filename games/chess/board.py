@@ -3,6 +3,7 @@ from games.chess.constants import BLACK, WHITE, ROWS
 
 class Board:
     BACK_ROW = [Rook, Knight ,Bishop ,Queen, King, Bishop, Knight, Rook]
+    PROMOTION = [Rook, Knight, Bishop, Queen]
     def __init__(self):
         self.grid = [[None for i in range(ROWS)] for i in range(ROWS)]
 
@@ -77,7 +78,16 @@ class Board:
                 if self.grid[r][k] != None and self.grid[r][k].colour == color and self.legal_moves_from(r,k):
                     return True
         return False
+    def is_promotion(self, square):
+        if self.grid[square[0]][square[1]].name == "pawn" and (square[0] == 0 or square[0] == 7):
+            return True
+        return False
 
+    def promote(self, square, clas):
+        if not self.is_promotion(square):
+            return None
+        color = self.grid[square[0]][square[1]].colour
+        self.grid[square[0]][square[1]] = clas(color)
     
         
 

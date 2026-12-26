@@ -1,5 +1,7 @@
 from pathlib import Path
 
+BACKGROUND = (17, 16, 14)
+PROMOTION_COLOUR_BOX = "White"
 WHITE = "White"
 BLACK = "Black"
 HIGHLIGHT = (255, 255, 51, 128)

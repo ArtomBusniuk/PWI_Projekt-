@@ -1,5 +1,5 @@
 import pygame
-from games.chess.constants import ROWS, LIGHT, DARK, MARGIN, SQUARE_SIZE, WHITE, BLACK, GRAPHICS_FOLDER
+from games.chess.constants import ROWS, LIGHT, DARK, MARGIN, SQUARE_SIZE, WHITE, BLACK, GRAPHICS_FOLDER, PROMOTION_COLOUR_BOX
 from games.chess.pieces import Rook, Knight, Bishop, Queen, King, Pawn
 
 
@@ -103,7 +103,25 @@ def draw_result(screen,result, font):
     box = announcement.get_rect(center = screen.get_rect().center)
     screen.blit(announcement, box)
 
-
+def draw_promotion(screen, promotion, board, images):
+    if promotion == None:
+        return
+    r = promotion[0]
+    k = promotion[1]
+    color = board.piece_at(r, k).colour
+    for index in range(4):
+        row = index
+        if r == 7:
+            row = 7 - index
+        x = MARGIN + promotion[1]*SQUARE_SIZE
+        y = MARGIN + row*SQUARE_SIZE
+        piece = board.PROMOTION[index]
+        key = color  + "_" + piece.name
+        square = pygame.Rect(x, y, SQUARE_SIZE, SQUARE_SIZE)
+        pygame.draw.rect(screen, PROMOTION_COLOUR_BOX, square)
+        cent = images[key].get_rect(center=square.center)
+        screen.blit(images[key], cent)
+        
 
 
 

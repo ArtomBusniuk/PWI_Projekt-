@@ -1,6 +1,6 @@
 import pygame
-from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT
-from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result
+from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND
+from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion
 from games.chess.board import Board
 
 def main():
@@ -22,6 +22,7 @@ def main():
     dot = make_dot()
     ring = make_ring()
     result = None
+    promotion = None
 
     while running:
         for event in pygame.event.get():
@@ -35,10 +36,21 @@ def main():
                         allowed = []
                         continue
                     piece = board.piece_at(square[0], square[1])
-                    if selected != None and square in allowed:
+
+                    if promotion!=None:
+                        index = abs(square[0] - promotion[0])
+                        if square[1]==promotion[1] and 0<=index <=3:
+                            board.promote(promotion, board.PROMOTION[index])
+                            promotion = None
+                            turn = WHITE if turn == BLACK else BLACK
+
+                    elif selected != None and square in allowed:
                         board.move(selected, square)
+                        if board.is_promotion(square):
+                            promotion = square
+                        else:
+                            turn = WHITE if turn == BLACK else BLACK
                         last_move = (selected, square)
-                        turn = WHITE if turn == BLACK else BLACK
                         selected = None
                         allowed = []
                     elif piece != None and piece.colour == turn:
@@ -47,17 +59,19 @@ def main():
                     else:
                         selected = None
                         allowed = []
-                    if not board.has_legal_moves(turn) and board.in_check(turn):
-                        winner = BLACK if turn == WHITE else WHITE
-                        result = f"{winner} wins"
-                    elif not board.has_legal_moves(turn):
-                        result = "Draw"
-        screen.fill("white")
+                    if promotion == None:    
+                        if not board.has_legal_moves(turn) and board.in_check(turn):
+                            winner = BLACK if turn == WHITE else WHITE
+                            result = f"{winner} wins"
+                        elif not board.has_legal_moves(turn):
+                            result = "Draw"
+        screen.fill(BACKGROUND)
         draw_board(screen)
         draw_last_move(screen, last_move, highlight)
         draw_selected(screen, selected, highlight)
         draw_pieces(screen, board, images)
         draw_allowed(screen, board, allowed, dot, ring)
+        draw_promotion(screen, promotion, board, images)
         draw_result(screen,result,font)
 
         pygame.display.flip()
