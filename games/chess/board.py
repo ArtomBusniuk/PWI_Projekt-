@@ -71,6 +71,12 @@ class Board:
             self.grid[r][k] = self.grid[move[0]][move[1]]
             self.grid[move[0]][move[1]] = last_piece
         return legal_moves
+    def has_legal_moves(self, color):
+        for r in range(ROWS):
+            for k in range(ROWS):
+                if self.grid[r][k] != None and self.grid[r][k].colour == color and self.legal_moves_from(r,k):
+                    return True
+        return False
 
     
         

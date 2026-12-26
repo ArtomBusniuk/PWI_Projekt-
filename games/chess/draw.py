@@ -92,6 +92,18 @@ def draw_last_move(screen, last_move, highlight):
     screen.blit(highlight, (x1,y1))
     screen.blit(highlight, (x2,y2))
 
+def draw_result(screen,result, font):
+    if result==None:
+        return
+    announcement = pygame.Surface((200, 100), pygame.SRCALPHA)  
+    announcement.fill("White")
+    text_sur = font.render(result, True, "black")
+    text = text_sur.get_rect(center = announcement.get_rect().center)
+    announcement.blit(text_sur, text)
+    box = announcement.get_rect(center = screen.get_rect().center)
+    screen.blit(announcement, box)
+
+
 
 
 
