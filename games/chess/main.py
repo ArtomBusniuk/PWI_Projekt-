@@ -1,21 +1,26 @@
 import pygame
 from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND, SQUARE_SIZE, CAPTURED_SIZE, START_TIME, CHECK
-from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion,draw_captured, draw_clock, draw_check
+from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion,draw_captured, draw_clock, draw_check,draw_restart
 from games.chess.board import Board
 
+def new_game():
+    board = Board()
+    board.setup()
+    selected = None
+    last_move = None
+    allowed = []
+    result = None
+    promotion = None
+    captured = []
+    clock = {WHITE: START_TIME, BLACK: START_TIME}
+    turn = WHITE
+    return board, selected, last_move, allowed, result, promotion, captured, clock, turn
 def main():
     pygame.init()
     font = pygame.font.Font(None, 48)
     screen = pygame.display.set_mode((WINDOW_SIZE, WINDOW_SIZE))
     pygame.display.set_caption("Chess")
     timer = pygame.time.Clock()
-
-    board = Board()
-    board.setup()
-    turn = WHITE 
-    selected = None
-    last_move = None
-    allowed = []
     highlight = make_highlight(HIGHLIGHT)
     check_square = make_highlight(CHECK)
     images = load_images(SQUARE_SIZE)
@@ -23,12 +28,11 @@ def main():
     running = True
     dot = make_dot()
     ring = make_ring()
-    result = None
-    promotion = None
-    captured = []
-    clock = {WHITE: START_TIME, BLACK: START_TIME}
     clock_font = pygame.font.Font(None, 36)
-
+    board, selected, last_move, allowed, result, promotion, captured, clock, turn = new_game()
+    restart_button = pygame.Rect(0,0, 200, 50)
+    restart_button.center = (WINDOW_SIZE // 2, WINDOW_SIZE // 2 + 90)
+    
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -72,6 +76,8 @@ def main():
                             result = f"{winner} wins"
                         elif not board.has_legal_moves(turn):
                             result = "Draw"
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and restart_button.collidepoint(event.pos):
+                board, selected, last_move, allowed, result, promotion, captured, clock, turn = new_game()
         screen.fill(BACKGROUND)
         draw_board(screen)
         draw_last_move(screen, last_move, highlight)
@@ -83,6 +89,7 @@ def main():
         draw_clock(screen, clock, clock_font, turn)
         draw_promotion(screen, promotion, board, images)
         draw_result(screen,result,font)
+        draw_restart(screen, result, restart_button, font)
 
         pygame.display.flip()
         dt = timer.tick(60)

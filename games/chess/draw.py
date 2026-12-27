@@ -200,7 +200,17 @@ def draw_check(screen, board, turn, highlight):
     y = MARGIN + king[0]*SQUARE_SIZE
     x = MARGIN + king[1]*SQUARE_SIZE
     screen.blit(highlight, (x,y))
-        
+
+def draw_restart(screen, result, button, font):
+    if result == None:
+        return
+    pygame.draw.rect(screen, "grey30",button)
+    text = "Restart"
+    text_temp = font.render(text, True, WHITE)
+    cent = text_temp.get_rect(center = button.center)
+    screen.blit(text_temp, cent)
+
+
         
         
 
