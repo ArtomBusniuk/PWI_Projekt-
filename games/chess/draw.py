@@ -1,5 +1,5 @@
 import pygame
-from games.chess.constants import ROWS, LIGHT, DARK, MARGIN, SQUARE_SIZE, WHITE, BLACK, GRAPHICS_FOLDER, PROMOTION_COLOUR_BOX,CAPTURED_SIZE
+from games.chess.constants import ROWS, LIGHT, DARK, MARGIN, SQUARE_SIZE, WHITE, BLACK, GRAPHICS_FOLDER, PROMOTION_COLOUR_BOX,CAPTURED_SIZE,WHITE_MOVE_BG,WHITE_MOVE_BG_OFF,WHITE_MOVE_FONT,WHITE_MOVE_FONT_OFF, BLACK_MOVE_BG,BLACK_MOVE_BG_OFF,BLACK_MOVE_FONT,BLACK_MOVE_FONT_OFF, WIDTH_CLOCK, HEIGHT_CLOCK
 from games.chess.pieces import Rook, Knight, Bishop, Queen, King, Pawn
 
 
@@ -158,6 +158,40 @@ def draw_captured(screen, captured, captured_images):
         square = pygame.Rect(x, y, CAPTURED_SIZE, CAPTURED_SIZE)
         cent = captured_images[key].get_rect(center=square.center)
         screen.blit(captured_images[key],cent)
+
+def draw_clock(screen,clock,font, turn): #DO NAPRAWY, BARDZO WAZNE
+    colours = [WHITE, BLACK]
+    for color in colours:
+        seconds = clock[color] // 1000
+        minutes = seconds//60
+        seconds -= minutes*60
+        text = f"{minutes}:{seconds:02}"
+        x = MARGIN + ROWS*SQUARE_SIZE - WIDTH_CLOCK
+        y = MARGIN
+        if color == turn:
+            if color == WHITE:
+                y += ROWS*SQUARE_SIZE + 10
+                rectangle = pygame.Rect(x, y, WIDTH_CLOCK, HEIGHT_CLOCK)
+                text_temp = font.render(text, True, WHITE_MOVE_FONT)
+                pygame.draw.rect(screen, WHITE_MOVE_BG, rectangle)
+            else:
+                y -= HEIGHT_CLOCK + 10 
+                rectangle = pygame.Rect(x, y, WIDTH_CLOCK, HEIGHT_CLOCK)
+                text_temp = font.render(text, True, BLACK_MOVE_FONT)
+                pygame.draw.rect(screen, BLACK_MOVE_BG, rectangle)
+        else:
+            if color == WHITE:
+                y += ROWS*SQUARE_SIZE + 10
+                rectangle = pygame.Rect(x, y, WIDTH_CLOCK, HEIGHT_CLOCK)
+                text_temp = font.render(text, True, WHITE_MOVE_FONT_OFF)
+                pygame.draw.rect(screen, WHITE_MOVE_BG_OFF, rectangle)
+            else:
+                y -= HEIGHT_CLOCK + 10
+                rectangle = pygame.Rect(x, y, WIDTH_CLOCK, HEIGHT_CLOCK)
+                text_temp = font.render(text, True, BLACK_MOVE_FONT_OFF)
+                pygame.draw.rect(screen, BLACK_MOVE_BG_OFF, rectangle)
+        cent = text_temp.get_rect(center = rectangle.center)
+        screen.blit(text_temp, cent)
         
         
         

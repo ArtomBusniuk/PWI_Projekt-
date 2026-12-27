@@ -1,6 +1,6 @@
 import pygame
-from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND, SQUARE_SIZE, CAPTURED_SIZE
-from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion,draw_captured
+from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND, SQUARE_SIZE, CAPTURED_SIZE, START_TIME
+from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion,draw_captured, draw_clock
 from games.chess.board import Board
 
 def main():
@@ -25,6 +25,8 @@ def main():
     result = None
     promotion = None
     captured = []
+    clock = {WHITE: START_TIME, BLACK: START_TIME}
+    clock_font = pygame.font.Font(None, 36)
 
     while running:
         for event in pygame.event.get():
@@ -76,11 +78,17 @@ def main():
         draw_pieces(screen, board, images)
         draw_allowed(screen, board, allowed, dot, ring)
         draw_captured(screen, captured, images_captured)
+        draw_clock(screen, clock, clock_font, turn)
         draw_promotion(screen, promotion, board, images)
         draw_result(screen,result,font)
 
         pygame.display.flip()
-        timer.tick(60)
+        dt = timer.tick(60)
+        if result ==None and last_move!=None:
+            clock[turn]-=dt
+            if clock[turn] <=0:
+                winner = BLACK if turn == WHITE else WHITE
+                result = f"{winner} wins"
     pygame.quit()
 
 
