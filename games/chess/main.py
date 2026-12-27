@@ -1,6 +1,6 @@
 import pygame
-from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND, SQUARE_SIZE, CAPTURED_SIZE, START_TIME
-from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion,draw_captured, draw_clock
+from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND, SQUARE_SIZE, CAPTURED_SIZE, START_TIME, CHECK
+from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion,draw_captured, draw_clock, draw_check
 from games.chess.board import Board
 
 def main():
@@ -17,6 +17,7 @@ def main():
     last_move = None
     allowed = []
     highlight = make_highlight(HIGHLIGHT)
+    check_square = make_highlight(CHECK)
     images = load_images(SQUARE_SIZE)
     images_captured = load_images(CAPTURED_SIZE)  
     running = True
@@ -75,6 +76,7 @@ def main():
         draw_board(screen)
         draw_last_move(screen, last_move, highlight)
         draw_selected(screen, selected, highlight)
+        draw_check(screen, board, turn, check_square)
         draw_pieces(screen, board, images)
         draw_allowed(screen, board, allowed, dot, ring)
         draw_captured(screen, captured, images_captured)

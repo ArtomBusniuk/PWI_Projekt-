@@ -63,7 +63,7 @@ class Board:
         self.grid[end[0]][end[1]].has_moved = True
         return captured
 
-    def _find_king(self, color):
+    def find_king(self, color):
         for r in range(ROWS):
             for k in range(ROWS):
                 if self.grid[r][k] != None and self.grid[r][k].name == "king" and self.grid[r][k].colour == color:
@@ -77,7 +77,7 @@ class Board:
         return False
 
     def in_check(self, color):
-        king = self._find_king(color)
+        king = self.find_king(color)
         enemy = WHITE if color == BLACK else BLACK
         return self._is_attacked(king[0], king[1], enemy)
 

@@ -2,6 +2,7 @@ from pathlib import Path
 
 BACKGROUND = (48, 46, 43)
 START_TIME = 10 * 60 * 1000
+CHECK = (220, 40, 40, 150)
 CAPTURED_SIZE = 40
 PROMOTION_COLOUR_BOX = "White"
 WHITE = "White"

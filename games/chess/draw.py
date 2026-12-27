@@ -159,7 +159,7 @@ def draw_captured(screen, captured, captured_images):
         cent = captured_images[key].get_rect(center=square.center)
         screen.blit(captured_images[key],cent)
 
-def draw_clock(screen,clock,font, turn): #DO NAPRAWY, BARDZO WAZNE
+def draw_clock(screen,clock,font, turn):
     colours = [WHITE, BLACK]
     for color in colours:
         seconds = clock[color] // 1000
@@ -192,6 +192,14 @@ def draw_clock(screen,clock,font, turn): #DO NAPRAWY, BARDZO WAZNE
                 pygame.draw.rect(screen, BLACK_MOVE_BG_OFF, rectangle)
         cent = text_temp.get_rect(center = rectangle.center)
         screen.blit(text_temp, cent)
+
+def draw_check(screen, board, turn, highlight):
+    if not board.in_check(turn):
+        return
+    king = board.find_king(turn)
+    y = MARGIN + king[0]*SQUARE_SIZE
+    x = MARGIN + king[1]*SQUARE_SIZE
+    screen.blit(highlight, (x,y))
         
         
         
