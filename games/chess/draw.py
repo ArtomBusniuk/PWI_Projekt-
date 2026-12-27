@@ -1,5 +1,5 @@
 import pygame
-from games.chess.constants import ROWS, LIGHT, DARK, MARGIN, SQUARE_SIZE, WHITE, BLACK, GRAPHICS_FOLDER, PROMOTION_COLOUR_BOX
+from games.chess.constants import ROWS, LIGHT, DARK, MARGIN, SQUARE_SIZE, WHITE, BLACK, GRAPHICS_FOLDER, PROMOTION_COLOUR_BOX,CAPTURED_SIZE
 from games.chess.pieces import Rook, Knight, Bishop, Queen, King, Pawn
 
 
@@ -15,7 +15,7 @@ def draw_board(screen):
             else:
                 pygame.draw.rect(screen, DARK, square)
 
-def load_images():
+def load_images(size):
     images = {}
     classes = [Rook, Knight, Bishop, Queen, King, Pawn]
     for color in [WHITE, BLACK]:
@@ -23,7 +23,7 @@ def load_images():
             key = color + "_" + clas.name
             image = pygame.image.load(GRAPHICS_FOLDER / (key + ".png"))
             image = image.convert_alpha()
-            image = pygame.transform.smoothscale(image, (int(SQUARE_SIZE*0.85), int(SQUARE_SIZE*0.85)))
+            image = pygame.transform.smoothscale(image, (int(size*0.85), int(size*0.85)))
             images[key] = image
     return images
 
@@ -121,6 +121,47 @@ def draw_promotion(screen, promotion, board, images):
         pygame.draw.rect(screen, PROMOTION_COLOUR_BOX, square)
         cent = images[key].get_rect(center=square.center)
         screen.blit(images[key], cent)
+
+def order_captur(captured):
+    sorted = [Pawn, Knight, Bishop, Rook, Queen]
+    sorted_captured = []
+    for piece in sorted:
+        for captur in captured:
+            if piece.name == captur.name:
+                sorted_captured.append(captur)
+    return sorted_captured
+
+def draw_captured(screen, captured, captured_images):
+    sorted_captured = order_captur(captured)
+    last_white = None
+    last_black = None
+    xb = MARGIN - CAPTURED_SIZE
+    xw = MARGIN - CAPTURED_SIZE
+    for captur in sorted_captured:
+        if captur.colour == BLACK:
+            y = MARGIN + ROWS*SQUARE_SIZE
+            if last_black == captur.name:
+                xb += CAPTURED_SIZE//3
+            else:
+                xb+=CAPTURED_SIZE//1.5
+            x = xb
+            last_black = captur.name
+        else:
+            y = MARGIN - CAPTURED_SIZE
+            if last_white == captur.name:
+                xw += CAPTURED_SIZE//3
+            else:
+                xw+=CAPTURED_SIZE//1.5
+            x = xw
+            last_white = captur.name
+        key = captur.colour + "_" + captur.name
+        square = pygame.Rect(x, y, CAPTURED_SIZE, CAPTURED_SIZE)
+        cent = captured_images[key].get_rect(center=square.center)
+        screen.blit(captured_images[key],cent)
+        
+        
+        
+
         
 
 

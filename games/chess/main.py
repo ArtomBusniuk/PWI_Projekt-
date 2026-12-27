@@ -1,6 +1,6 @@
 import pygame
-from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND
-from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion
+from games.chess.constants import WINDOW_SIZE, WHITE, BLACK, HIGHLIGHT, BACKGROUND, SQUARE_SIZE, CAPTURED_SIZE
+from games.chess.draw import draw_board, draw_pieces, load_images, square_from_pixel, make_ring, make_dot, draw_allowed,draw_selected, make_highlight, draw_last_move,draw_result, draw_promotion,draw_captured
 from games.chess.board import Board
 
 def main():
@@ -17,12 +17,14 @@ def main():
     last_move = None
     allowed = []
     highlight = make_highlight(HIGHLIGHT)
-    images = load_images()  
+    images = load_images(SQUARE_SIZE)
+    images_captured = load_images(CAPTURED_SIZE)  
     running = True
     dot = make_dot()
     ring = make_ring()
     result = None
     promotion = None
+    captured = []
 
     while running:
         for event in pygame.event.get():
@@ -45,7 +47,9 @@ def main():
                             turn = WHITE if turn == BLACK else BLACK
 
                     elif selected != None and square in allowed:
-                        board.make_move(selected, square)
+                        captur = board.make_move(selected, square)
+                        if captur != None:
+                            captured.append(captur)
                         if board.is_promotion(square):
                             promotion = square
                         else:
@@ -71,6 +75,7 @@ def main():
         draw_selected(screen, selected, highlight)
         draw_pieces(screen, board, images)
         draw_allowed(screen, board, allowed, dot, ring)
+        draw_captured(screen, captured, images_captured)
         draw_promotion(screen, promotion, board, images)
         draw_result(screen,result,font)
 
