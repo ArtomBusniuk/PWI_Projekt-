@@ -1,23 +1,27 @@
-import pygame
+import subprocess
+import os
+import sys
 
-hub_window_width = 720
-hub_window_height = 720
+def uruchom_launcher():
+    skrypt_dir = os.path.dirname(os.path.abspath(__file__))
+    core_dir = os.path.join(skrypt_dir, "core")
+    launcher_path = os.path.join(core_dir, "launcher.py")
+    
+    if not os.path.isdir(core_dir):
+        print(f"Błąd: Folder 'core' nie istnieje: {core_dir}")
+        sys.exit(1)
+    
+    if not os.path.isfile(launcher_path):
+        print(f"Błąd: Plik 'launcher.py' nie istnieje: {launcher_path}")
+        sys.exit(1)
+    
+    try:
+        subprocess.run([sys.executable, launcher_path], check=True)
+    except subprocess.CalledProcessError as e:
+        print(f"Błąd podczas uruchamiania launcher.py: {e}")
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print("\nPrzerwano przez użytkownika.")
 
-hub_window = pygame.display.set_mode((hub_window_width, hub_window_height))
-
-hub = True
-pygame.init()
-
-clock = pygame.time.Clock()
-while hub:
-    clock.tick(60)
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            hub = False
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                hub = False
-
-    pygame.display.update()
-
-pygame.quit()
+if __name__ == "__main__":
+    uruchom_launcher()
