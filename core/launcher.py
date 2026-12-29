@@ -157,7 +157,7 @@ def uruchom_launcher(nazwa_uzytkownika):
     window.title(f"Launcher - {nazwa_uzytkownika}")
 
     # Uruchom sniffer dopiero po wybraniu użytkownika.
-    klucze = [klucz for _, klucz in games]
+    klucze = [gra["key"] for gra in games]
     sniffer.start(klucze, interwal=2.0)
 
     label = Label(window, text=f"Użytkownik: {nazwa_uzytkownika}")
@@ -165,7 +165,9 @@ def uruchom_launcher(nazwa_uzytkownika):
 
     przyciski = []
     ty = 20
-    for nazwa, wykonywalny in games:
+    for gra in games:
+        nazwa = gra["name"]
+        wykonywalny = gra["key"]
         button = Button(
             window,
             text=nazwa,
