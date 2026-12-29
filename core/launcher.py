@@ -134,19 +134,65 @@ def dodaj_uzytkownika(pole_nazwy):
 
 def pokaz_dodawanie_uzytkownika():
     wyczysc_okno()
-    window.title("Nowy użytkownik")
-    Label(window, text="Podaj nazwę nowego użytkownika:").pack(padx=16, pady=(24, 8))
-    pole_nazwy = Entry(window, width=30)
-    pole_nazwy.pack(padx=16, pady=8)
-    pole_nazwy.focus_set()
-    Button(
+    window.title("PyGame Arcade Hub - Nowy profil")
+
+    karta = Frame(
         window,
-        text="Zapisz i wejdź",
-        command=lambda: dodaj_uzytkownika(pole_nazwy),
-    ).pack(pady=8)
-    if uzytkownicy:
-        Button(window, text="Wróć", command=pokaz_wybor_uzytkownika).pack(pady=4)
+        bg=theme.BG_SURFACE,
+        highlightbackground=theme.BORDER,
+        highlightthickness=1,
+        padx=40,
+        pady=36,
+    )
+    karta.place(relx=0.5, rely=0.5, anchor="center")
+
+    Label(
+        karta,
+        text="PyGame Arcade Hub",
+        bg=theme.BG_SURFACE,
+        fg=theme.TEXT_PRIMARY,
+        font=theme.FONT_TITLE,
+    ).pack(pady=(0, 6))
+
+    Label(
+        karta,
+        text="Utwórz nowy profil gracza",
+        bg=theme.BG_SURFACE,
+        fg=theme.TEXT_MUTED,
+        font=theme.FONT_BODY,
+    ).pack(pady=(0, 18))
+
+    pole_nazwy = Entry(
+        karta,
+        width=28,
+        bg=theme.BG_CARD,
+        fg=theme.TEXT_PRIMARY,
+        insertbackground=theme.TEXT_PRIMARY,
+        relief="flat",
+        font=theme.FONT_BODY,
+        highlightbackground=theme.BORDER,
+        highlightcolor=theme.ACCENT,
+        highlightthickness=1,
+    )
+    pole_nazwy.pack(ipady=8, pady=(0, 18))
+    pole_nazwy.focus_set()
     pole_nazwy.bind("<Return>", lambda _event: dodaj_uzytkownika(pole_nazwy))
+
+    stworz_przycisk(
+        karta,
+        "Zapisz i wejdź",
+        lambda: dodaj_uzytkownika(pole_nazwy),
+    ).pack(fill="x", pady=(0, 10))
+
+    if uzytkownicy:
+        stworz_przycisk(
+            karta,
+            "Wróć do listy profili",
+            pokaz_wybor_uzytkownika,
+            bg=theme.BG_CARD,
+            hover_bg=theme.BG_CARD_HOVER,
+            fg=theme.TEXT_MUTED,
+        ).pack(fill="x")
 
 
 def pokaz_wybor_uzytkownika():
