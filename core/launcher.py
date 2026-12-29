@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 
 import sniffer
-
+import theme
 # Profile użytkowników zapisujemy poza katalogiem projektu.
 PLIK_UZYTKOWNIKOW = Path.home() / ".pwi_launcher" / "users.json"
 
@@ -67,8 +67,19 @@ def open_game(game_name):
 
 # GUI
 window = Tk()
-window.title("Wybór użytkownika")
-window.geometry("420x420")
+window.title("PyGame Arcade Hub")
+
+screen_width = window.winfo_screenwidth()
+screen_height = window.winfo_screenheight()
+
+width = 960
+height = 640
+x = (screen_width - width) // 2
+y = (screen_height - height) // 2
+
+window.geometry(f"{width}x{height}+{x}+{y}")
+window.minsize(820,560)
+window.configure(bg=theme.BG_MAIN)
 try:
     uzytkownicy = wczytaj_uzytkownikow()
 except (OSError, json.JSONDecodeError, ValueError) as blad:
