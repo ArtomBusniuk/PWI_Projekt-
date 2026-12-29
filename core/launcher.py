@@ -91,7 +91,15 @@ except (OSError, json.JSONDecodeError, ValueError) as blad:
     window.destroy()
     raise SystemExit(1)
 
+odswiezanie_id = None
+sniffer_uruchomiony = False
+
+
 def wyczysc_okno():
+    global odswiezanie_id
+    if odswiezanie_id is not None:
+        window.after_cancel(odswiezanie_id)
+        odswiezanie_id = None
     for widget in window.winfo_children():
         widget.destroy()
 
@@ -247,33 +255,68 @@ def pokaz_wybor_uzytkownika():
 
 
 def uruchom_launcher(nazwa_uzytkownika):
+    global sniffer_uruchomiony, odswiezanie_id
     wyczysc_okno()
-    window.title(f"Launcher - {nazwa_uzytkownika}")
+    window.title(f"PyGame Arcade Hub - {nazwa_uzytkownika}")
 
-    # Uruchom sniffer dopiero po wybraniu użytkownika.
-    klucze = [gra["key"] for gra in games]
-    sniffer.start(klucze, interwal=2.0)
+    if not sniffer_uruchomiony:
+        klucze = [gra["key"] for gra in games]
+        sniffer.start(klucze, interwal=2.0)
+        sniffer_uruchomiony = True
 
-    label = Label(window, text=f"Użytkownik: {nazwa_uzytkownika}")
-    label.place(x=0, y=0)
+    pasek = Frame(window, bg=theme.BG_SURFACE, padx=24, pady=14)
+    pasek.pack(fill="x")
+    Frame(window, bg=theme.BORDER, height=1).pack(fill="x")
+
+    Label(
+        pasek,
+        text="PyGame Arcade Hub",
+        bg=theme.BG_SURFACE,
+        fg=theme.TEXT_PRIMARY,
+        font=theme.FONT_TITLE,
+    ).pack(side="left")
+
+    prawa_strona = Frame(pasek, bg=theme.BG_SURFACE)
+    prawa_strona.pack(side="right")
+
+    Label(
+        prawa_strona,
+        text=f"Gracz: {nazwa_uzytkownika}",
+        bg=theme.BG_CARD,
+        fg=theme.TEXT_PRIMARY,
+        font=theme.FONT_BODY,
+        padx=14,
+        pady=8,
+    ).pack(side="left", padx=(0, 10))
+
+    stworz_przycisk(
+        prawa_strona,
+        "Zmień użytkownika",
+        pokaz_wybor_uzytkownika,
+        bg=theme.BG_CARD,
+        hover_bg=theme.BG_CARD_HOVER,
+        fg=theme.TEXT_MUTED,
+    ).pack(side="left")
+
+    tresc = Frame(window, bg=theme.BG_MAIN, padx=28, pady=24)
+    tresc.pack(fill="both", expand=True)
 
     przyciski = []
-    ty = 20
     for gra in games:
         nazwa = gra["name"]
         wykonywalny = gra["key"]
         button = Button(
-            window,
+            tresc,
             text=nazwa,
             width=25,
             command=lambda executable=wykonywalny: open_game(executable),
         )
-        button.place(x=10, y=ty)
+        button.pack(anchor="w", pady=6)
         domyslny_kolor = button.cget("bg")
         przyciski.append((button, nazwa, wykonywalny, domyslny_kolor))
-        ty += 40
 
     def odswiez_statusy():
+        global odswiezanie_id
         for button, nazwa, klucz, domyslny_kolor in przyciski:
             if sniffer.is_running(klucz):
                 nowy = f"{nazwa} - Uruchomione"
@@ -285,9 +328,9 @@ def uruchom_launcher(nazwa_uzytkownika):
             if button.cget("text") != nowy:
                 button.config(text=nowy, bg=kolor)
 
-        window.after(500, odswiez_statusy)
+        odswiezanie_id = window.after(500, odswiez_statusy)
 
-    window.after(500, odswiez_statusy)
+    odswiezanie_id = window.after(500, odswiez_statusy)
 
 
 if uzytkownicy:
