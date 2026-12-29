@@ -95,6 +95,12 @@ def wyczysc_okno():
     for widget in window.winfo_children():
         widget.destroy()
 
+def stworz_przycisk(parent, tekst, komenda,bg=theme.ACCENT, hover_bg=theme.ACCENT_HOVER, fg=theme.TEXT_PRIMARY):
+    btn = Label(parent,text=tekst,bg=bg,fg=fg,font=theme.FONT_BUTTON,padx=20, pady=10, cursor="hand2")
+    btn.bind("<Button-1>", lambda _e: komenda())
+    btn.bind("<Enter>", lambda _e: btn.config(bg=hover_bg) )
+    btn.bind("<Leave>", lambda _e: btn.config(bg=bg))
+    return btn
 
 def dodaj_uzytkownika(pole_nazwy):
     nazwa = pole_nazwy.get().strip()
@@ -145,22 +151,53 @@ def pokaz_dodawanie_uzytkownika():
 
 def pokaz_wybor_uzytkownika():
     wyczysc_okno()
-    window.title("Wybór użytkownika")
-    Label(window, text="Wybierz zapisanego użytkownika:").pack(
-        padx=16, pady=(24, 8)
+    window.title("PyGame Arcade Hub - Wybór profilu")
+
+    karta = Frame(
+        window,
+        bg=theme.BG_SURFACE,
+        highlightbackground=theme.BORDER,
+        highlightthickness=1,
+        padx=40,
+        pady=36,
     )
+    karta.place(relx=0.5, rely=0.5, anchor="center")
+
+    Label(
+        karta,
+        text="PyGame Arcade Hub",
+        bg=theme.BG_SURFACE,
+        fg=theme.TEXT_PRIMARY,
+        font=theme.FONT_TITLE,
+    ).pack(pady=(0, 6))
+
+    Label(
+        karta,
+        text="Wybierz profil gracza",
+        bg=theme.BG_SURFACE,
+        fg=theme.TEXT_MUTED,
+        font=theme.FONT_BODY,
+    ).pack(pady=(0, 18))
+
     wybor = StringVar(value=uzytkownicy[0])
     ttk.Combobox(
-        window, textvariable=wybor, values=uzytkownicy, state="readonly", width=28
-    ).pack(padx=16, pady=8)
-    Button(
-        window,
-        text="Wejdź",
-        command=lambda: uruchom_launcher(wybor.get()),
-    ).pack(pady=8)
-    Button(
-        window, text="Dodaj nowego", command=pokaz_dodawanie_uzytkownika
-    ).pack(pady=4)
+        karta, textvariable=wybor, values=uzytkownicy, state="readonly", width=28
+    ).pack(pady=(0, 18))
+
+    stworz_przycisk(
+        karta,
+        "Wejdź do Huba",
+        lambda: uruchom_launcher(wybor.get()),
+    ).pack(fill="x", pady=(0, 10))
+
+    stworz_przycisk(
+        karta,
+        "+ Dodaj nowy profil",
+        pokaz_dodawanie_uzytkownika,
+        bg=theme.BG_CARD,
+        hover_bg=theme.BG_CARD_HOVER,
+        fg=theme.TEXT_MUTED,
+    ).pack(fill="x")
 
 
 def uruchom_launcher(nazwa_uzytkownika):
