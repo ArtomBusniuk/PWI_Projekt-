@@ -173,17 +173,18 @@ def uruchom_launcher(nazwa_uzytkownika):
             command=lambda executable=wykonywalny: open_game(executable),
         )
         button.place(x=10, y=ty)
-        przyciski.append((button, nazwa, wykonywalny))
+        domyslny_kolor = button.cget("bg")
+        przyciski.append((button, nazwa, wykonywalny, domyslny_kolor))
         ty += 40
 
     def odswiez_statusy():
-        for button, nazwa, klucz in przyciski:
+        for button, nazwa, klucz, domyslny_kolor in przyciski:
             if sniffer.is_running(klucz):
                 nowy = f"{nazwa} - Uruchomione"
                 kolor = "lightgreen"
             else:
                 nowy = nazwa
-                kolor = "SystemButtonFace"
+                kolor = domyslny_kolor
 
             if button.cget("text") != nowy:
                 button.config(text=nowy, bg=kolor)
