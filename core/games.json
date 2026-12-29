@@ -1,6 +1,7 @@
 [
-    ["GTA 6", "gta6"],
-    ["SZACHY", "chess"],
-    ["CHUJ", "chuj"],
-    ["Flop Birds", "flopbird"]
+    ["Szachy", "chess"],
+    ["Snake", "snake"],
+    ["Sudoku", "sudoku"],
+    ["Dino Runner", "dino_runner"],
+    ["Flappy Bird", "flappy_bird"]
 ]
