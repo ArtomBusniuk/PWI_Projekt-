@@ -1,0 +1,80 @@
+name: PR Dependencies Check
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, closed]
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  check-dependencies:
+    name: Check PR dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify Depends on #N links
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pattern = /depends\s+on\s+#(\d+)/gi;
+
+            async function updatePrStatus(pr) {
+              const body = pr.body || "";
+              const deps = [...body.matchAll(pattern)].map((m) => Number(m[1]));
+              const pending = [];
+
+              for (const depNumber of deps) {
+                if (depNumber === pr.number) continue;
+                try {
+                  const { data: depPr } = await github.rest.pulls.get({
+                    owner,
+                    repo,
+                    pull_number: depNumber,
+                  });
+                  if (!depPr.merged) {
+                    pending.push(`#${depNumber}`);
+                  }
+                } catch (err) {
+                  pending.push(`#${depNumber}`);
+                }
+              }
+
+              const state = pending.length === 0 ? "success" : "failure";
+              const description =
+                pending.length === 0
+                  ? "All PR dependencies are merged"
+                  : `Waiting for ${pending.join(", ")} to be merged`;
+
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: pr.head.sha,
+                state,
+                context: "PR Dependencies",
+                description,
+              });
+
+              return pending;
+            }
+
+            const currentPr = context.payload.pull_request;
+
+            if (context.payload.action === "closed") {
+              if (!currentPr.merged) return;
+              const { data: openPrs } = await github.rest.pulls.list({
+                owner,
+                repo,
+                state: "open",
+              });
+              for (const pr of openPrs) {
+                await updatePrStatus(pr);
+              }
+            } else {
+              const pending = await updatePrStatus(currentPr);
+              if (pending.length > 0) {
+                core.setFailed(`Waiting for ${pending.join(", ")} to be merged`);
+              }
+            }
