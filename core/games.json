@@ -33,6 +33,13 @@
         "description": "Omijaj rury i zdobywaj kolejne punkty",
         "accent": "#0EA5E9",
         "icon": "flappy_bird.png"
+    },
+    {
+        "name": "Cyberslop 2069",
+        "key": "cyberslop_2069",
+        "description": "Klasyczny platformer, biegaj i wygrywaj",
+        "accent": "#EC4899",
+        "icon": "cyberslop_2069.png"
     }
 ]
 
