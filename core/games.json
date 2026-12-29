@@ -1,6 +1,45 @@
 [
-    ["GTA 6", "gta6"],
-    ["SZACHY", "chess"],
-    ["CHUJ", "chuj"],
-    ["Flop Birds", "flopbird"]
+    {
+        "name": "Szachy",
+        "key": "chess",
+        "description": "Klasyczne szachy 1v1 na jednej klawiaturze",
+        "accent": "#6366F1",
+        "icon": "chess.png"
+    },
+    {
+        "name": "Snake",
+        "key": "snake",
+        "description": "Zbieraj owoce i pobijaj swój rekord",
+        "accent": "#10B981",
+        "icon": "snake.png"
+    },
+    {
+        "name": "Sudoku",
+        "key": "sudoku",
+        "description": "Klasyczna łamigłówka logiczna 9x9",
+        "accent": "#3B82F6",
+        "icon": "sudoku.png"
+    },
+    {
+        "name": "Dino Runner",
+        "key": "dino_runner",
+        "description": "Biegnij i przeskakuj przeszkody na czas",
+        "accent": "#F59E0B",
+        "icon": "dino_runner.png"
+    },
+    {
+        "name": "Flappy Bird",
+        "key": "flappy_bird",
+        "description": "Omijaj rury i zdobywaj kolejne punkty",
+        "accent": "#0EA5E9",
+        "icon": "flappy_bird.png"
+    },
+    {
+        "name": "Cyberslop 2069",
+        "key": "cyberslop_2069",
+        "description": "Klasyczny platformer, biegaj i wygrywaj",
+        "accent": "#EC4899",
+        "icon": "cyberslop_2069.png"
+    }
 ]
+

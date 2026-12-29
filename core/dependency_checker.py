@@ -21,7 +21,7 @@ STANDARD_MODULES = (
 
 PIP_MODULES = {
     "psutil": "psutil",
-    "pygame": "pygame",
+    "pygame": "pygame-ce",
 }
 
 
