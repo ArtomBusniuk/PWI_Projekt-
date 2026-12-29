@@ -50,6 +50,20 @@ with open(PLIK, "r", encoding="utf-8") as f:
 # Funkcja odpalająca plik gry
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 GAMES_DIR = os.path.normpath(os.path.join(BASE_DIR, "..", "games"))
+ICONS_DIR = Path(__file__).resolve().parent.parent / "assets" / "icons"
+ikony_cache = {}
+
+
+def wczytaj_ikone(nazwa_pliku):
+    if not nazwa_pliku:
+        return None
+    if nazwa_pliku not in ikony_cache:
+        sciezka = ICONS_DIR / nazwa_pliku
+        if sciezka.exists():
+            ikony_cache[nazwa_pliku] = PhotoImage(file=str(sciezka))
+        else:
+            ikony_cache[nazwa_pliku] = None
+    return ikony_cache[nazwa_pliku]
 
 
 def open_game(game_name):
@@ -72,13 +86,13 @@ window.title("PyGame Arcade Hub")
 screen_width = window.winfo_screenwidth()
 screen_height = window.winfo_screenheight()
 
-width = 960
-height = 640
+width = 1020
+height = 700
 x = (screen_width - width) // 2
 y = (screen_height - height) // 2
 
 window.geometry(f"{width}x{height}+{x}+{y}")
-window.minsize(820,560)
+window.minsize(880, 620)
 window.configure(bg=theme.BG_MAIN)
 try:
     uzytkownicy = wczytaj_uzytkownikow()
@@ -100,6 +114,9 @@ def wyczysc_okno():
     if odswiezanie_id is not None:
         window.after_cancel(odswiezanie_id)
         odswiezanie_id = None
+    window.unbind_all("<MouseWheel>")
+    window.unbind_all("<Button-4>")
+    window.unbind_all("<Button-5>")
     for widget in window.winfo_children():
         widget.destroy()
 
@@ -298,35 +315,143 @@ def uruchom_launcher(nazwa_uzytkownika):
         fg=theme.TEXT_MUTED,
     ).pack(side="left")
 
-    tresc = Frame(window, bg=theme.BG_MAIN, padx=28, pady=24)
-    tresc.pack(fill="both", expand=True)
+    kontener_scroll = Frame(window, bg=theme.BG_MAIN)
+    kontener_scroll.pack(fill="both", expand=True)
+
+    canvas = Canvas(kontener_scroll, bg=theme.BG_MAIN, highlightthickness=0)
+    scrollbar = ttk.Scrollbar(kontener_scroll, orient="vertical", command=canvas.yview)
+    canvas.configure(yscrollcommand=scrollbar.set)
+
+    scrollbar.pack(side="right", fill="y")
+    canvas.pack(side="left", fill="both", expand=True)
+
+    tresc = Frame(canvas, bg=theme.BG_MAIN, padx=28, pady=18)
+    okno_canvas = canvas.create_window((0, 0), window=tresc, anchor="nw")
+
+    def aktualizuj_scroll(_e=None):
+        canvas.configure(scrollregion=canvas.bbox("all"))
+
+    def dopasuj_szerokosc(event):
+        canvas.itemconfig(okno_canvas, width=event.width)
+
+    tresc.bind("<Configure>", aktualizuj_scroll)
+    canvas.bind("<Configure>", dopasuj_szerokosc)
+
+    def przewin(event):
+        if sys.platform == "darwin":
+            krok = -int(event.delta)
+        else:
+            krok = -int(event.delta / 120)
+        if krok != 0:
+            canvas.yview_scroll(krok, "units")
+
+    window.bind_all("<MouseWheel>", przewin)
+    window.bind_all("<Button-4>", lambda _e: canvas.yview_scroll(-1, "units"))
+    window.bind_all("<Button-5>", lambda _e: canvas.yview_scroll(1, "units"))
+
+    naglowek = Frame(tresc, bg=theme.BG_MAIN)
+    naglowek.pack(fill="x", pady=(0, 12))
+
+    Label(
+        naglowek,
+        text="Biblioteka gier",
+        bg=theme.BG_MAIN,
+        fg=theme.TEXT_PRIMARY,
+        font=theme.FONT_SUBTITLE,
+    ).pack(side="left")
+
+    Label(
+        naglowek,
+        text=f"({len(games)} gier)",
+        bg=theme.BG_MAIN,
+        fg=theme.TEXT_MUTED,
+        font=theme.FONT_SMALL,
+    ).pack(side="left", padx=(8, 0))
+
+    siatka = Frame(tresc, bg=theme.BG_MAIN)
+    siatka.pack(fill="both", expand=True)
+
+    kolumny = 3
+    for col in range(kolumny):
+        siatka.columnconfigure(col, weight=1, uniform="gry")
 
     przyciski = []
-    for gra in games:
+    for idx, gra in enumerate(games):
         nazwa = gra["name"]
         wykonywalny = gra["key"]
-        button = Button(
-            tresc,
-            text=nazwa,
-            width=25,
-            command=lambda executable=wykonywalny: open_game(executable),
+        opis = gra.get("description", "")
+        akcent = gra.get("accent", theme.ACCENT)
+        ikona = wczytaj_ikone(gra.get("icon"))
+
+        wiersz = idx // kolumny
+        kolumna = idx % kolumny
+
+        karta = Frame(
+            siatka,
+            bg=theme.BG_CARD,
+            highlightbackground=theme.BORDER,
+            highlightthickness=1,
         )
-        button.pack(anchor="w", pady=6)
-        domyslny_kolor = button.cget("bg")
-        przyciski.append((button, nazwa, wykonywalny, domyslny_kolor))
+        karta.grid(row=wiersz, column=kolumna, padx=10, pady=8, sticky="nsew")
+
+        Frame(karta, bg=akcent, height=4).pack(fill="x")
+
+        wnetrze = Frame(karta, bg=theme.BG_CARD, padx=16, pady=12)
+        wnetrze.pack(fill="both", expand=True)
+
+        if ikona is not None:
+            etykieta_ikony = Label(wnetrze, image=ikona, bg=theme.BG_CARD, cursor="hand2")
+            etykieta_ikony.pack(pady=(0, 8))
+            etykieta_ikony.bind("<Button-1>", lambda _e, ex=wykonywalny: open_game(ex))
+
+        Label(
+            wnetrze,
+            text=nazwa,
+            bg=theme.BG_CARD,
+            fg=theme.TEXT_PRIMARY,
+            font=theme.FONT_SUBTITLE,
+        ).pack(pady=(0, 4))
+
+        Label(
+            wnetrze,
+            text=opis,
+            bg=theme.BG_CARD,
+            fg=theme.TEXT_MUTED,
+            font=theme.FONT_SMALL,
+            wraplength=240,
+            justify="center",
+        ).pack(pady=(0, 10))
+
+        przycisk_graj = Label(
+            wnetrze,
+            text="▶  Graj",
+            bg=akcent,
+            fg=theme.TEXT_PRIMARY,
+            font=theme.FONT_BUTTON,
+            padx=16,
+            pady=8,
+            cursor="hand2",
+        )
+        przycisk_graj.pack(side="bottom", fill="x")
+        przycisk_graj.bind("<Button-1>", lambda _e, ex=wykonywalny: open_game(ex))
+
+        karta.bind("<Enter>", lambda _e, k=karta, c=akcent: k.config(highlightbackground=c))
+        karta.bind("<Leave>", lambda _e, k=karta: k.config(highlightbackground=theme.BORDER))
+
+        przyciski.append((przycisk_graj, wykonywalny, akcent))
 
     def odswiez_statusy():
         global odswiezanie_id
-        for button, nazwa, klucz, domyslny_kolor in przyciski:
+        for przycisk, klucz, akcent in przyciski:
             if sniffer.is_running(klucz):
-                nowy = f"{nazwa} - Uruchomione"
-                kolor = "lightgreen"
+                nowy_tekst = "●  Uruchomione"
+                nowy_kolor = theme.SUCCESS
             else:
-                nowy = nazwa
-                kolor = domyslny_kolor
+                nowy_tekst = "▶  Graj"
+                nowy_kolor = akcent
 
-            if button.cget("text") != nowy:
-                button.config(text=nowy, bg=kolor)
+            if przycisk.cget("text") != nowy_tekst:
+                przycisk.config(text=nowy_tekst, bg=nowy_kolor)
 
         odswiezanie_id = window.after(500, odswiez_statusy)
 
