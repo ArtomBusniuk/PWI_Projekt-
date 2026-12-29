@@ -1,0 +1,17 @@
+BG_MAIN = "#13151A"
+BG_SURFACE = "#1C2029"
+BG_CARD = "#222733"
+BG_CARD_HOVER = "#2B3140"
+BORDER = "#31384A"
+
+TEXT_PRIMARY = "#F3F4F6"
+TEXT_MUTED = "#9CA3AF"
+ACCENT = "#3B82F6"
+ACCENT_HOVER = "#2563EB"
+SUCCESS = "#10B981"
+
+FONT_TITLE = ("Helvetica", 20, "bold")
+FONT_SUBTITLE = ("Helvetica", 13, "bold")
+FONT_BODY = ("Helvetica", 11)
+FONT_SMALL = ("Helvetica", 10)
+FONT_BUTTON = ("Helvetica", 11, "bold")
